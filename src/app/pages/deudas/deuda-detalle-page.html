@@ -1,0 +1,203 @@
+<a class="back-link" routerLink="/deudas">← Volver a deudas</a>
+
+@if (deuda(); as d) {
+  <header class="header">
+    <div>
+      <h1 class="page-title">{{ d.acreedor }}</h1>
+      <p class="page-subtitle">
+        ID: <code>{{ d.id }}</code> · Inicia el {{ d.fechaInicio | fecha }} · Tasa anual
+        {{ porcentaje(d.tasaAnual) }}
+      </p>
+      @if (d.descripcion) {
+        <p class="muted" style="margin-top: 4px">{{ d.descripcion }}</p>
+      }
+    </div>
+    <div class="actions">
+      <span
+        class="pill"
+        [class.pill-warning]="d.estado === 'Activa'"
+        [class.pill-success]="d.estado === 'Pagada'"
+      >
+        {{ d.estado }}
+      </span>
+      <button class="btn" (click)="abrirEditarDeuda()">Editar</button>
+      <button class="btn btn-danger" (click)="eliminarDeuda()">Eliminar</button>
+    </div>
+  </header>
+
+  <div class="metrics">
+    <div class="metric">
+      <span class="metric-label">Monto original</span>
+      <span class="metric-value">{{ d.montoOriginal | monto }}</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Total abonado</span>
+      <span class="metric-value">{{ d.totalAbonado | monto }}</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Capital pagado</span>
+      <span class="metric-value">{{ d.capitalPagado | monto }}</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Interés pagado</span>
+      <span class="metric-value">{{ d.interesPagado | monto }}</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Saldo pendiente</span>
+      <span class="metric-value" [class.negative]="d.saldoPendiente > 0" [class.positive]="d.saldoPendiente === 0">
+        {{ d.saldoPendiente | monto }}
+      </span>
+    </div>
+  </div>
+
+  @if (editarDeudaAbierto()) {
+    <section class="card form-card">
+      <h3>Editar deuda</h3>
+      <form [formGroup]="formDeuda" (ngSubmit)="guardarDeuda()">
+        <div class="form-grid">
+          <div>
+            <label>Acreedor</label>
+            <input type="text" formControlName="acreedor" />
+          </div>
+          <div>
+            <label>Monto original</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              appMontoInput
+              formControlName="montoOriginal"
+            />
+          </div>
+          <div>
+            <label>Tasa anual (%)</label>
+            <input
+              type="number"
+              min="0"
+              max="500"
+              step="0.01"
+              formControlName="tasaAnualPorcentaje"
+              placeholder="ej: 24"
+            />
+          </div>
+          <div>
+            <label>Fecha inicio</label>
+            <app-fecha-input formControlName="fechaInicio" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Descripción</label>
+          <textarea formControlName="descripcion"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn" (click)="editarDeudaAbierto.set(false)">
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            [disabled]="guardandoDeuda()"
+          >
+            {{ guardandoDeuda() ? 'Guardando…' : 'Actualizar' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="card">
+    <div class="card-header">
+      <h3>Historial de abonos</h3>
+      <button class="btn btn-primary btn-sm" (click)="nuevoAbono()">+ Registrar abono</button>
+    </div>
+
+    @if (formAbonoAbierto()) {
+      <div class="inline-form">
+        <form [formGroup]="formAbono" (ngSubmit)="guardarAbono()">
+          <div class="form-grid">
+            <div>
+              <label>Fecha</label>
+              <app-fecha-input formControlName="fecha" [min]="d.fechaInicio" />
+            </div>
+            <div>
+              <label>Monto</label>
+              <input
+                type="text"
+                inputmode="numeric"
+                autocomplete="off"
+                appMontoInput
+                formControlName="monto"
+                placeholder="0"
+              />
+            </div>
+            <div style="grid-column: span 2">
+              <label>Notas</label>
+              <input type="text" formControlName="notas" placeholder="Opcional" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn" (click)="cancelarAbono()">Cancelar</button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="guardandoAbono()"
+            >
+              {{ guardandoAbono() ? 'Guardando…' : (editarAbonoId() ? 'Actualizar' : 'Registrar') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    }
+
+    @if (d.abonos.length === 0) {
+      <div class="empty">Aún no hay abonos registrados.</div>
+    } @else {
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fecha</th>
+            <th class="text-right">Días</th>
+            <th class="text-right">Saldo antes</th>
+            <th class="text-right">Monto</th>
+            <th class="text-right">Interés</th>
+            <th class="text-right">Capital</th>
+            <th class="text-right">Saldo después</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (a of d.abonos; track a.id) {
+            <tr>
+              <td class="numeric">{{ a.orden ?? '—' }}</td>
+              <td class="numeric">
+                {{ a.fecha | fecha }}
+                @if (a.notas) {
+                  <div class="muted" style="font-size: 11px">{{ a.notas }}</div>
+                }
+              </td>
+              <td class="text-right numeric">{{ a.dias }}</td>
+              <td class="text-right numeric">{{ a.saldoAntes | monto }}</td>
+              <td class="text-right numeric">{{ a.monto | monto }}</td>
+              <td class="text-right numeric" style="color: var(--color-warning)">
+                {{ a.interesPagado | monto }}
+              </td>
+              <td class="text-right numeric positive">
+                {{ a.capitalPagado | monto }}
+              </td>
+              <td class="text-right numeric">{{ a.saldoDespues | monto }}</td>
+              <td class="text-right">
+                <button class="btn btn-sm btn-ghost" (click)="editarAbono(a)">Editar</button>
+                <button class="btn btn-sm btn-danger" (click)="eliminarAbono(a)">×</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+} @else if (cargando()) {
+  <div class="card empty">Cargando…</div>
+} @else {
+  <div class="card empty">No se encontró la deuda.</div>
+}

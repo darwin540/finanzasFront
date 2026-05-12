@@ -1,0 +1,132 @@
+<header class="header">
+  <div>
+    <h1 class="page-title">Deudas</h1>
+    <p class="page-subtitle">
+      Gestiona créditos con o sin intereses. El interés se calcula automáticamente al
+      registrar abonos.
+    </p>
+  </div>
+  <button class="btn btn-primary" (click)="nueva()">+ Nueva deuda</button>
+</header>
+
+@if (formAbierto()) {
+  <section class="card form-card">
+    <h3>Nueva deuda</h3>
+    <p class="muted" style="font-size: 12px; margin-top: -8px">
+      El identificador se genera automáticamente al guardar.
+    </p>
+    <form [formGroup]="form" (ngSubmit)="crear()">
+      <div class="form-grid">
+        <div>
+          <label>Acreedor</label>
+          <input type="text" formControlName="acreedor" placeholder="Banco / Persona" />
+          @if (errorEn('acreedor'); as e) {
+            <div class="field-error">{{ e }}</div>
+          }
+        </div>
+        <div>
+          <label>Monto original</label>
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            appMontoInput
+            formControlName="montoOriginal"
+            placeholder="0"
+          />
+          @if (errorEn('montoOriginal'); as e) {
+            <div class="field-error">{{ e }}</div>
+          }
+        </div>
+        <div>
+          <label>Tasa anual (%) — 0 = sin interés</label>
+          <input
+            type="number"
+            min="0"
+            max="500"
+            step="0.01"
+            formControlName="tasaAnualPorcentaje"
+            placeholder="ej: 24 para 24%"
+          />
+          @if (errorEn('tasaAnualPorcentaje'); as e) {
+            <div class="field-error">{{ e }}</div>
+          }
+        </div>
+        <div>
+          <label>Fecha inicio</label>
+          <app-fecha-input formControlName="fechaInicio" />
+          @if (errorEn('fechaInicio'); as e) {
+            <div class="field-error">{{ e }}</div>
+          }
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Descripción</label>
+        <textarea formControlName="descripcion" placeholder="Notas / detalles"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : 'Crear deuda' }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="card">
+  @if (deudas().length === 0) {
+    <div class="empty">Aún no tienes deudas registradas.</div>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Acreedor</th>
+          <th>Fecha</th>
+          <th class="text-right">Tasa</th>
+          <th class="text-right">Original</th>
+          <th class="text-right">Abonado</th>
+          <th class="text-right">Saldo</th>
+          <th>Estado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (d of deudas(); track d.id) {
+          <tr>
+            <td class="numeric muted">#{{ d.id }}</td>
+            <td>
+              <a [routerLink]="['/deudas', d.id]">
+                <strong>{{ d.acreedor }}</strong>
+              </a>
+              @if (d.descripcion) {
+                <div class="muted" style="font-size: 11px">{{ d.descripcion }}</div>
+              }
+            </td>
+            <td class="numeric">{{ d.fechaInicio | fecha }}</td>
+            <td class="text-right numeric">{{ porcentaje(d.tasaAnual) }}</td>
+            <td class="text-right numeric">{{ d.montoOriginal | monto }}</td>
+            <td class="text-right numeric">{{ d.totalAbonado | monto }}</td>
+            <td class="text-right numeric" [class.negative]="d.saldoPendiente > 0">
+              {{ d.saldoPendiente | monto }}
+            </td>
+            <td>
+              <span
+                class="pill"
+                [class.pill-warning]="d.estado === 'Activa'"
+                [class.pill-success]="d.estado === 'Pagada'"
+              >
+                {{ d.estado }}
+              </span>
+            </td>
+            <td class="text-right">
+              <a class="btn btn-sm btn-ghost" [routerLink]="['/deudas', d.id]">Ver</a>
+              <button class="btn btn-sm btn-danger" (click)="eliminar(d)">Eliminar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

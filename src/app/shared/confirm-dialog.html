@@ -1,0 +1,32 @@
+@if (service.estado(); as e) {
+  <div class="overlay" (click)="responder(false)">
+    <div
+      class="dialog"
+      [class.dialog-peligro]="e.tipo === 'peligro'"
+      [class.dialog-advertencia]="e.tipo === 'advertencia'"
+      role="dialog"
+      aria-modal="true"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="icon">{{ iconoPara(e.tipo) }}</div>
+      <h3 class="title">{{ e.titulo }}</h3>
+      <p class="message">{{ e.mensaje }}</p>
+      @if (e.detalle) {
+        <p class="detail">{{ e.detalle }}</p>
+      }
+      <div class="actions">
+        <button type="button" class="btn" (click)="responder(false)" autofocus>
+          {{ e.textoCancelar ?? 'Cancelar' }}
+        </button>
+        <button
+          type="button"
+          class="btn btn-confirm"
+          [class.btn-confirm-peligro]="e.tipo === 'peligro'"
+          (click)="responder(true)"
+        >
+          {{ e.textoConfirmar ?? 'Confirmar' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

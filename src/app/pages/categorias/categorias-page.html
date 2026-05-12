@@ -1,0 +1,75 @@
+<header>
+  <h1 class="page-title">Categorías</h1>
+  <p class="page-subtitle">
+    Las categorías se usan al registrar ingresos y gastos. Solo puedes eliminar categorías
+    que no estén en uso en algún movimiento.
+  </p>
+</header>
+
+<div class="cat-grid">
+  <section class="card">
+    <div class="card-header">
+      <h3>Ingresos</h3>
+      <span class="muted">{{ ingresos().length }} categorías</span>
+    </div>
+
+    <div class="add-row">
+      <input
+        type="text"
+        placeholder="Nueva categoría de ingreso"
+        [ngModel]="nuevaIngreso()"
+        (ngModelChange)="nuevaIngreso.set($event)"
+        (keyup.enter)="agregar('ingresos')"
+      />
+      <button class="btn btn-primary" (click)="agregar('ingresos')" [disabled]="guardando()">
+        Agregar
+      </button>
+    </div>
+
+    @if (ingresos().length === 0) {
+      <div class="empty">Sin categorías.</div>
+    } @else {
+      <ul class="cat-tags">
+        @for (c of ingresos(); track c) {
+          <li>
+            <span>{{ c }}</span>
+            <button class="btn btn-sm btn-danger" (click)="eliminar('ingresos', c)">×</button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3>Gastos</h3>
+      <span class="muted">{{ gastos().length }} categorías</span>
+    </div>
+
+    <div class="add-row">
+      <input
+        type="text"
+        placeholder="Nueva categoría de gasto"
+        [ngModel]="nuevaGasto()"
+        (ngModelChange)="nuevaGasto.set($event)"
+        (keyup.enter)="agregar('gastos')"
+      />
+      <button class="btn btn-primary" (click)="agregar('gastos')" [disabled]="guardando()">
+        Agregar
+      </button>
+    </div>
+
+    @if (gastos().length === 0) {
+      <div class="empty">Sin categorías.</div>
+    } @else {
+      <ul class="cat-tags">
+        @for (c of gastos(); track c) {
+          <li>
+            <span>{{ c }}</span>
+            <button class="btn btn-sm btn-danger" (click)="eliminar('gastos', c)">×</button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</div>

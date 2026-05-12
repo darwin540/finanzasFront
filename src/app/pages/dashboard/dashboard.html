@@ -1,0 +1,112 @@
+<header style="display: flex; justify-content: space-between; align-items: flex-start;">
+  <div>
+    <h1 class="page-title">Resumen financiero</h1>
+    <p class="page-subtitle">
+      Tu situación actual en un vistazo: balance, deudas y categorías.
+    </p>
+  </div>
+  <button class="btn" (click)="cargar()" [disabled]="cargando()">
+    {{ cargando() ? 'Cargando…' : 'Actualizar' }}
+  </button>
+</header>
+
+@if (resumen(); as r) {
+  <div class="metrics">
+    <div class="metric">
+      <span class="metric-label">Ingresos</span>
+      <span class="metric-value positive">{{ r.totalIngresos | monto }}</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Gastos</span>
+      <span class="metric-value negative">{{ r.totalGastos | monto }}</span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Balance</span>
+      <span class="metric-value" [class.positive]="r.balance >= 0" [class.negative]="r.balance < 0">
+        {{ r.balance | monto }}
+      </span>
+    </div>
+    <div class="metric">
+      <span class="metric-label">Saldo deudas</span>
+      <span class="metric-value negative">{{ r.saldoTotalPendiente | monto }}</span>
+    </div>
+    <div class="metric metric-wide">
+      <span class="metric-label">Ahorro disponible (balance − deudas)</span>
+      <span class="metric-value" [class.positive]="r.ahorroDisponible >= 0" [class.negative]="r.ahorroDisponible < 0">
+        {{ r.ahorroDisponible | monto }}
+      </span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="card-header">
+        <h3>Deudas activas</h3>
+        <a class="btn btn-sm" routerLink="/deudas">Ver todas</a>
+      </div>
+      @if (r.deudas.length === 0) {
+        <div class="empty">Aún no has registrado deudas.</div>
+      } @else {
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Acreedor</th>
+              <th>Estado</th>
+              <th class="text-right">Original</th>
+              <th class="text-right">Saldo</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of r.deudas; track d.id) {
+              <tr>
+                <td>
+                  <a [routerLink]="['/deudas', d.id]">{{ d.acreedor }}</a>
+                  <div class="muted" style="font-size: 11px">{{ d.id }}</div>
+                </td>
+                <td>
+                  <span class="pill" [class.pill-warning]="d.estado === 'Activa'" [class.pill-success]="d.estado === 'Pagada'">
+                    {{ d.estado }}
+                  </span>
+                </td>
+                <td class="text-right numeric">{{ d.montoOriginal | monto }}</td>
+                <td class="text-right numeric">{{ d.saldoPendiente | monto }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Gastos por categoría</h3>
+        @if (mayorGasto(); as mg) {
+          <span class="muted" style="font-size: 12px">Mayor: {{ mg.categoria }}</span>
+        }
+      </div>
+      @if (r.gastosPorCategoria.length === 0) {
+        <div class="empty">Sin gastos registrados.</div>
+      } @else {
+        <div class="cat-list">
+          @for (g of r.gastosPorCategoria; track g.categoria) {
+            <div class="cat-row">
+              <div class="cat-name">
+                <span>{{ g.categoria }}</span>
+                <span class="numeric">{{ g.total | monto }}</span>
+              </div>
+              <div class="cat-bar">
+                <div class="cat-fill" [style.width.%]="(g.total / r.totalGastos) * 100"></div>
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  </div>
+} @else if (cargando()) {
+  <div class="card empty">Cargando…</div>
+} @else {
+  <div class="card empty">
+    No se pudo cargar el resumen. Verifica que la API esté corriendo.
+  </div>
+}

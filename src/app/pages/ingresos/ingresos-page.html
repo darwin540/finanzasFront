@@ -1,0 +1,184 @@
+<header class="header">
+  <div>
+    <h1 class="page-title">Ingresos</h1>
+    <p class="page-subtitle">
+      Registro de todos los ingresos. Total acumulado:
+      <strong class="numeric positive">{{ total() | monto }}</strong>
+    </p>
+  </div>
+  <button class="btn btn-primary" (click)="nuevo()">+ Nuevo ingreso</button>
+</header>
+
+@if (formAbierto()) {
+  <section class="card form-card">
+    <h3>
+      {{ editandoId() ? 'Editar ingreso' : (paso() === 'datos' ? 'Nuevo ingreso' : 'Datos del préstamo') }}
+    </h3>
+
+    @if (!editandoId() && esPrestamoRecibido()) {
+      <div class="stepper">
+        <div class="step" [class.active]="paso() === 'datos'" [class.done]="paso() === 'deuda'">
+          <span class="step-num">1</span>
+          <span>Ingreso</span>
+        </div>
+        <div class="step-sep"></div>
+        <div class="step" [class.active]="paso() === 'deuda'">
+          <span class="step-num">2</span>
+          <span>Deuda asociada</span>
+        </div>
+      </div>
+    }
+
+    @if (paso() === 'datos') {
+      <form [formGroup]="form" (ngSubmit)="continuarOguardar()">
+        <div class="form-grid">
+          <div>
+            <label>Fecha</label>
+            <app-fecha-input formControlName="fecha" />
+            @if (errorEn('ingreso', 'fecha'); as e) {
+              <div class="field-error">{{ e }}</div>
+            }
+          </div>
+          <div>
+            <label>Categoría</label>
+            <select formControlName="categoria">
+              <option value="">— Selecciona —</option>
+              @for (c of categorias(); track c) {
+                <option [value]="c">{{ c }}</option>
+              }
+            </select>
+            @if (errorEn('ingreso', 'categoria'); as e) {
+              <div class="field-error">{{ e }}</div>
+            }
+          </div>
+          <div>
+            <label>Monto</label>
+            <input
+              type="text"
+              inputmode="numeric"
+              autocomplete="off"
+              appMontoInput
+              formControlName="monto"
+              placeholder="0"
+            />
+            @if (errorEn('ingreso', 'monto'); as e) {
+              <div class="field-error">{{ e }}</div>
+            }
+          </div>
+          <div>
+            <label>Descripción</label>
+            <input type="text" formControlName="descripcion" placeholder="Opcional" />
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Notas</label>
+          <textarea formControlName="notas" placeholder="Comentarios adicionales"></textarea>
+        </div>
+
+        @if (!editandoId() && esPrestamoRecibido()) {
+          <div class="callout">
+            <strong>Préstamo recibido:</strong> al continuar, registrarás también la deuda asociada
+            en el siguiente paso. Ambos quedarán enlazados.
+          </div>
+        }
+
+        <div class="form-actions">
+          <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{
+              guardando()
+                ? 'Guardando…'
+                : (editandoId()
+                    ? 'Actualizar'
+                    : (esPrestamoRecibido() ? 'Continuar →' : 'Crear'))
+            }}
+          </button>
+        </div>
+      </form>
+    } @else {
+      <form [formGroup]="formDeuda" (ngSubmit)="confirmarPrestamoRecibido()">
+        <p class="muted" style="margin-top: -4px">
+          Detalles del préstamo de <strong class="numeric positive">{{ form.value.monto | monto }}</strong>
+          recibido el <strong>{{ form.value.fecha | fecha }}</strong>.
+        </p>
+        <div class="form-grid">
+          <div>
+            <label>Acreedor</label>
+            <input type="text" formControlName="acreedor" placeholder="Banco / Persona" />
+            @if (errorEn('deuda', 'acreedor'); as e) {
+              <div class="field-error">{{ e }}</div>
+            }
+          </div>
+          <div>
+            <label>Tasa anual (%) — 0 = sin interés</label>
+            <input
+              type="number"
+              min="0"
+              max="500"
+              step="0.01"
+              formControlName="tasaAnualPorcentaje"
+              placeholder="ej: 24 para 24%"
+            />
+            @if (errorEn('deuda', 'tasaAnualPorcentaje'); as e) {
+              <div class="field-error">{{ e }}</div>
+            }
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Descripción de la deuda</label>
+          <textarea
+            formControlName="descripcionDeuda"
+            placeholder="Plazo, condiciones, etc. (opcional)"
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" (click)="volverADatos()">← Atrás</button>
+          <button type="button" class="btn btn-ghost" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando…' : 'Crear préstamo' }}
+          </button>
+        </div>
+      </form>
+    }
+  </section>
+}
+
+<section class="card">
+  @if (ingresos().length === 0) {
+    <div class="empty">Aún no has registrado ingresos.</div>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Categoría</th>
+          <th>Descripción</th>
+          <th class="text-right">Monto</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of ingresos(); track i.id) {
+          <tr>
+            <td class="numeric">{{ i.fecha | fecha }}</td>
+            <td>{{ i.categoria }}</td>
+            <td>
+              {{ i.descripcion || '—' }}
+              @if (i.notas) {
+                <div class="muted" style="font-size: 11px">{{ i.notas }}</div>
+              }
+            </td>
+            <td class="text-right numeric positive">
+              {{ i.monto | monto }}
+            </td>
+            <td class="text-right">
+              <button class="btn btn-sm btn-ghost" (click)="editar(i)">Editar</button>
+              <button class="btn btn-sm btn-danger" (click)="eliminar(i)">Eliminar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

@@ -1,0 +1,44 @@
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">$</div>
+      <div class="brand-text">
+        <strong>Finanzas</strong>
+        <span>Personal · v1</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      @for (item of nav; track item.path) {
+        <a
+          [routerLink]="item.path"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: false }"
+        >
+          <span class="nav-icon">{{ item.icon }}</span>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="api-status" (click)="checkApi()" title="Click para volver a verificar">
+      @if (apiOnline() === null) {
+        <span class="dot dot-info"></span>
+        <span class="muted">Verificando API…</span>
+      } @else if (apiOnline()) {
+        <span class="dot dot-ok"></span>
+        <span class="muted">{{ apiVersion() }}</span>
+      } @else {
+        <span class="dot dot-error"></span>
+        <span class="muted">API offline</span>
+      }
+    </div>
+  </aside>
+
+  <main class="content">
+    <router-outlet></router-outlet>
+  </main>
+
+  <app-toast-host />
+  <app-confirm-dialog />
+</div>

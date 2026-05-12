@@ -1,0 +1,95 @@
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.form-card {
+  margin-bottom: 20px;
+  border-color: rgba(99, 102, 241, 0.4);
+}
+
+.positive {
+  color: var(--color-success);
+}
+
+.negative {
+  color: var(--color-danger);
+}
+
+// ----- Stepper para flujos multi-paso (ej. Préstamo recibido) -----
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 4px 0 18px;
+  font-size: 13px;
+  color: var(--color-text-muted, #94a3b8);
+
+  .step {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.08);
+    transition: all 0.18s ease;
+  }
+
+  .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(148, 163, 184, 0.25);
+    color: var(--color-text-muted, #94a3b8);
+    font-weight: 700;
+    font-size: 11px;
+  }
+
+  .step.active {
+    color: var(--color-text, #e2e8f0);
+    border-color: rgba(99, 102, 241, 0.55);
+    background: rgba(99, 102, 241, 0.15);
+
+    .step-num {
+      background: var(--color-primary, #6366f1);
+      color: #fff;
+    }
+  }
+
+  .step.done {
+    color: var(--color-success, #22c55e);
+    border-color: rgba(34, 197, 94, 0.45);
+    background: rgba(34, 197, 94, 0.1);
+
+    .step-num {
+      background: var(--color-success, #22c55e);
+      color: #fff;
+    }
+  }
+
+  .step-sep {
+    flex: 0 0 28px;
+    height: 1px;
+    background: rgba(148, 163, 184, 0.3);
+  }
+}
+
+// ----- Recordatorio destacado dentro de los formularios -----
+.callout {
+  margin: 14px 0 4px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(99, 102, 241, 0.4);
+  background: rgba(99, 102, 241, 0.12);
+  color: var(--color-text, #e2e8f0);
+  font-size: 13px;
+  line-height: 1.45;
+}

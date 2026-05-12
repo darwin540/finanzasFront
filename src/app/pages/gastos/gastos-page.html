@@ -1,0 +1,97 @@
+<header class="header">
+  <div>
+    <h1 class="page-title">Gastos</h1>
+    <p class="page-subtitle">
+      Registro de todos los gastos. Total acumulado:
+      <strong class="numeric negative">{{ total() | monto }}</strong>
+    </p>
+  </div>
+  <button class="btn btn-primary" (click)="nuevo()">+ Nuevo gasto</button>
+</header>
+
+@if (formAbierto()) {
+  <section class="card form-card">
+    <h3>{{ editandoId() ? 'Editar gasto' : 'Nuevo gasto' }}</h3>
+    <form [formGroup]="form" (ngSubmit)="guardar()">
+      <div class="form-grid">
+        <div>
+          <label>Fecha</label>
+          <app-fecha-input formControlName="fecha" />
+        </div>
+        <div>
+          <label>Categoría</label>
+          <select formControlName="categoria">
+            <option value="">— Selecciona —</option>
+            @for (c of categorias(); track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label>Monto</label>
+          <input
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            appMontoInput
+            formControlName="monto"
+            placeholder="0"
+          />
+        </div>
+        <div>
+          <label>Descripción</label>
+          <input type="text" formControlName="descripcion" placeholder="Opcional" />
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Notas</label>
+        <textarea formControlName="notas" placeholder="Comentarios adicionales"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn" (click)="cancelar()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="guardando()">
+          {{ guardando() ? 'Guardando…' : (editandoId() ? 'Actualizar' : 'Crear') }}
+        </button>
+      </div>
+    </form>
+  </section>
+}
+
+<section class="card">
+  @if (gastos().length === 0) {
+    <div class="empty">Aún no has registrado gastos.</div>
+  } @else {
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Fecha</th>
+          <th>Categoría</th>
+          <th>Descripción</th>
+          <th class="text-right">Monto</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (g of gastos(); track g.id) {
+          <tr>
+            <td class="numeric">{{ g.fecha | fecha }}</td>
+            <td>{{ g.categoria }}</td>
+            <td>
+              {{ g.descripcion || '—' }}
+              @if (g.notas) {
+                <div class="muted" style="font-size: 11px">{{ g.notas }}</div>
+              }
+            </td>
+            <td class="text-right numeric negative">
+              {{ g.monto | monto }}
+            </td>
+            <td class="text-right">
+              <button class="btn btn-sm btn-ghost" (click)="editar(g)">Editar</button>
+              <button class="btn btn-sm btn-danger" (click)="eliminar(g)">Eliminar</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

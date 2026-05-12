@@ -1,0 +1,18 @@
+{
+  "liveServer.settings.root": "/dist/finanzas-front/browser",
+  "liveServer.settings.file": "index.html",
+  "liveServer.settings.NoBrowser": false,
+  "liveServer.settings.donotShowInfoMsg": true,
+  "liveServer.settings.donotVerifyTags": true,
+  "liveServer.settings.port": 5500,
+  "liveServer.settings.host": "127.0.0.1",
+  "liveServer.settings.ignoreFiles": [
+    ".angular/**",
+    "node_modules/**",
+    ".git/**",
+    "src/**",
+    "*.ts",
+    "*.scss",
+    "**/*.map"
+  ]
+}
